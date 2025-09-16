@@ -32,3 +32,4 @@ use App\Http\Controllers\EmployeeController;
 
 Route::get('/view',[EmployeeController::class,'index'])->name('view.data');
 Route::post('/employee',[EmployeeController::class,'store'])->name('employee.store');
+Route::get('/fetch-employee',[EmployeeController::class,'fetchemployee']);

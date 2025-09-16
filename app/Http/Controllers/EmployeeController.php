@@ -8,8 +8,16 @@ class EmployeeController extends Controller
 {
     //
     public function index(){
-        $empl = Employee::all();
-        return view('store',['employ'=>$empl]);
+        // $empl = Employee::all();
+        // return view('store',['employ'=>$empl]);
+        return view('store');
+    }
+    public function fetchemployee(){
+        $employees = Employee::all();
+        return response()->json([
+            'status' => 200,
+            'data' => $employees,
+        ]);
     }
     public function store(Request $request)
     {
@@ -47,7 +55,8 @@ class EmployeeController extends Controller
         // 5. Success response
         return response()->json([
             'status'  => 200,
-            'message' => "Employee created successfully with image upload"
+            'message' => "Employee created successfully with image upload",
+            'data'    => $employee,
         ]);
     }
 }

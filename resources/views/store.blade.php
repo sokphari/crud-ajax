@@ -21,9 +21,18 @@
                 </div>
                 {{-- table data --}}
                  <table class="table text-center text-capitalize table-bordered mt-3 align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>NAME</th>
+                            <th>PHONE</th>
+                            <th>IMAGE</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
                 <tbody>
+                    {{-- @foreach ($employ as $value )
                     <tr>
-                        @foreach ($employ as $value )
                         
                         <td>{{$value->id}}</td>
                         <td>{{$value->name}}</td>
@@ -36,8 +45,8 @@
                             <button class="btn btn-primary" type="button">EDIT</button>
                             <button class="btn btn-danger " type="button">DELETE</button>
                         </td>
-                        @endforeach
                     </tr>
+                    @endforeach --}}
                 </tbody>
             </table>
             </div>
@@ -52,7 +61,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-            <form action="{{url('/employee')}}" id="addemployeeForm" method="POST" class="form-group" enctype="multipart/form-data">
+            <form id="addemployeeForm" method="POST" class="form-group" enctype="multipart/form-data">
                 @csrf
                 <ul class="alert alert-warning d-none" id="savedata_error"></ul>
                 <label for="">Name</label>
@@ -64,7 +73,7 @@
                 {{-- <img width="100" id="profile" class="mt-3" height="100" src="https://i.pinimg.com/736x/fc/15/c2/fc15c272ac709ac76e60d0898f65c3b6.jpg" alt=""> --}}
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
                 </div>
             </form>
         </div>
@@ -102,6 +111,7 @@
     //     });
     //    })
     // });
+    </script>
     
     <script>
 $(document).ready(function(){
@@ -110,18 +120,40 @@ $(document).ready(function(){
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         }
     });
-
+    fetchemployee();
+    function fetchemployee(){
+        $.ajax({
+            type: "GET",
+            url: "/fetch-employee",
+            // data: {},
+            success: function (response) {
+                // console.log(response.employee);
+                $('tbody').html('');
+                $.each(response.data, function (key,item) { //data we got it from
+                     $('tbody').append('<tr>\
+                        <td>'+item.id+'</td>\
+                        <td>'+item.name+'</td>\
+                        <td>'+item.phone+'</td>\
+                        <td><img style="border-radius: 50px" width="100" height="100" src="/upload/employee/'+item.image+'" alt="'+item.name+'"></td>\
+                        <td>\
+                            <button class="btn btn-primary" value="'+item.id+'" type="button">EDIT</button>\
+                            <button class="btn btn-danger " value="'+item.id+'" type="button">DELETE</button>\
+                        </td>\
+                    </tr>');
+                });
+            }
+        });
+    }
     $(document).on('submit', '#addemployeeForm', function(e){
         e.preventDefault();
         let formData = new FormData(this);
-
         $.ajax({
             type: "POST",
             url: "/employee",
             data: formData,
             contentType: false,
             processData: false,
-            success: function (response) {
+            success: function(response) {
                 if(response.status == 400){
                     $('#savedata_error').html('');
                     $('#savedata_error').removeClass('d-none');
@@ -132,12 +164,12 @@ $(document).ready(function(){
                     alert(response.message);
                     $('#addemployeeForm')[0].reset();
                     $('#exampleModal').modal('hide');
+                    fetchemployee();
                 }
             }
         });
     });
 });
-</script>
-
     </script>
+
 </html>
